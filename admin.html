@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizKnocker - 管理ダッシュボード</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/all.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 Free CDN -->
+  <link id="fontAwesomeStylesheet" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body class="sidebar-collapsed">
+
+  <!-- 2-Column Main Layout (Streamlined Layout - Closed by Default) -->
+  <div class="two-column-layout sidebar-collapsed">
+
+    <!-- LEFT COLUMN: MATRIX TABLE -->
+    <div class="left-matrix-column">
+      <div class="left-header-bar">
+        <span class="brand-title">
+          <i class="fa-solid fa-brain" style="color: var(--accent-primary); font-size: 1.25rem;"></i>
+          QuizKnocker
+        </span>
+        <span class="version-badge" id="appVersionBadge">v1.10.1</span>
+      </div>
+
+      <div class="panel-card matrix-panel-card" style="padding: 12px 16px;">
+        <div class="matrix-container">
+          <table class="matrix-table" id="matrixTable">
+            <thead id="matrixThead">
+              <!-- Dynamic 2-Row Header (Team Row + Member Row) -->
+            </thead>
+            <tbody id="matrixTbody">
+              <!-- Dynamic Rows (Questions x Member Responses) -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: INSPECTOR TABS (1.問題, 2.参加者, 3.共有, 4.その他) -->
+    <div class="right-inspector-column">
+
+      <!-- Tab Navigation Header with Collapse Button -->
+      <div class="inspector-tabs-bar">
+        <div class="inspector-tabs">
+          <div class="inspector-tab-indicator" id="inspectorTabIndicator"></div>
+          <button class="inspector-tab-btn active" data-tab="tabInspectorQuestion">
+            <i class="fa-solid fa-circle-question" style="margin-right: 4px;"></i>問題
+          </button>
+          <button class="inspector-tab-btn" data-tab="tabInspectorMembers">
+            <i class="fa-solid fa-users" style="margin-right: 4px;"></i>参加者
+          </button>
+          <button class="inspector-tab-btn" data-tab="tabInspectorShare">
+            <i class="fa-solid fa-share-nodes" style="margin-right: 4px;"></i>共有
+          </button>
+          <button class="inspector-tab-btn" data-tab="tabInspectorCSV">
+            <i class="fa-solid fa-sliders" style="margin-right: 4px;"></i>その他
+          </button>
+        </div>
+        <button type="button" class="btn-collapse-inspector" id="btnCloseInspector" title="右カラムを非表示">
+          <i class="fa-solid fa-angles-right"></i>
+        </button>
+      </div>
+
+      <!-- TAB 1: 問題 (Question List & Inspector) -->
+      <div class="inspector-tab-content active" id="tabInspectorQuestion">
+        <div class="panel-card" style="display: flex; flex-direction: column; height: 100%;">
+          <div class="panel-title" style="flex: 0 0 auto;">
+            <span><i class="fa-solid fa-circle-question" style="color: var(--accent-primary); margin-right: 6px;"></i>問題の一覧・編集</span>
+            <button class="btn btn-success" id="btnNewQuestion" style="padding: 3px 10px; font-size: 0.78rem;">
+              <i class="fa-solid fa-plus"></i> 新規問題を追加
+            </button>
+          </div>
+
+          <!-- Vertical Scrollable Question Cards List -->
+          <div id="questionsListContainer" class="questions-list-container">
+            <!-- Dynamic Question Cards rendered by admin.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 参加者 (Teams & Members Management) -->
+      <div class="inspector-tab-content" id="tabInspectorMembers">
+        <div class="panel-card">
+          <div class="panel-title"><i class="fa-solid fa-users-gear" style="color: var(--accent-primary); margin-right: 6px;"></i>チーム & 参加者の追加・編集</div>
+
+          <!-- Team Add / Edit Card Section -->
+          <details open>
+            <summary style="font-size:0.85rem; font-weight:700; cursor:pointer; color:var(--text-main);" id="teamFormSummary">
+              <i class="fa-solid fa-people-group" style="color:var(--accent-primary); margin-right:4px;"></i> チームの追加・編集
+            </summary>
+            <form id="teamForm" style="margin-top: 6px;">
+              <input type="hidden" id="editTeamIdInput">
+              <div style="display: flex; gap: 6px;">
+                <input type="text" id="teamNameInput" placeholder="チーム名" required style="flex:1;">
+                <input type="color" id="teamColorInput" value="#10a37f" style="width:36px; height:34px; padding:0; cursor:pointer; border-radius:6px;">
+                <button type="submit" class="btn btn-success" id="btnSaveTeam">保存</button>
+                <button type="button" class="btn btn-secondary" id="btnCancelEditTeam" style="display:none; padding:4px 8px;">取消</button>
+              </div>
+            </form>
+            <div class="item-list" id="teamsListContainer"></div>
+          </details>
+
+            <!-- Member Add / Edit Card Section -->
+            <details open style="margin-top: 12px;">
+              <summary style="font-size:0.85rem; font-weight:700; cursor:pointer; color:var(--text-main);" id="memberFormSummary">
+                <i class="fa-solid fa-user-plus" style="color:var(--accent-primary); margin-right:4px;"></i> 参加者の追加・編集
+              </summary>
+              <form id="memberForm" style="margin-top: 6px; display: flex; flex-direction: column; gap: 8px;">
+                <input type="hidden" id="editMemberIdInput">
+                <div class="form-group" style="margin: 0;">
+                  <select id="memberTeamSelect" style="width: 100%;"></select>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0;">
+                  <input type="text" id="memberNameInput" placeholder="名前" required style="flex: 1 1 0%; min-width: 0; width: 0; padding: 6px 10px; font-size: 0.84rem;">
+                  <label class="member-leader-label" title="チームリーダーとして設定">
+                    <input type="checkbox" id="memberIsLeaderInput">
+                    <i class="fa-solid fa-crown" style="color: #f59e0b; font-size: 0.8rem;"></i> リーダー
+                  </label>
+                  <div style="display: flex; gap: 4px; align-items: center; flex-shrink: 0;">
+                    <button type="submit" class="btn btn-success" id="btnSaveMember" style="padding: 5px 12px; font-size: 0.8rem; white-space: nowrap;">保存</button>
+                    <button type="button" class="btn btn-secondary" id="btnCancelEditMember" style="display: none; padding: 5px 10px; font-size: 0.8rem; white-space: nowrap;">取消</button>
+                  </div>
+                </div>
+              </form>
+              <div class="item-list" id="membersListContainer"></div>
+            </details>
+        </div>
+      </div>
+
+      <!-- TAB 3: 共有 (Network Share & OBS URLs) -->
+      <div class="inspector-tab-content" id="tabInspectorShare">
+        <div class="panel-card">
+          <div class="panel-title"><i class="fa-solid fa-network-wired" style="color: var(--accent-primary); margin-right: 6px;"></i>ネットワーク共有 (別端末・OBS用URL)</div>
+          <div id="networkShareContainer" style="font-size: 0.82rem; color: var(--text-sub);">
+            <div style="margin-bottom: 8px;">同一Wi-Fi / LAN内の別PC（OBS配信機）やiPad・スマホから接続できます：</div>
+            <div id="networkIpList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: その他 (CSV, Backup, OBS Transparent & Reset) -->
+      <div class="inspector-tab-content" id="tabInspectorCSV">
+        <div class="panel-card">
+          <div class="panel-title"><i class="fa-solid fa-file-csv" style="color: var(--accent-primary); margin-right: 6px;"></i>CSV / バックアップの入出力</div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <label style="margin: 0; font-size: 0.82rem; font-weight: 700; white-space: nowrap; color: var(--text-main);">問題一覧の書き出し</label>
+              <button class="btn btn-secondary" id="btnExportQuestionsCSV" style="padding: 4px 12px; font-size: 0.78rem; white-space: nowrap;" title="保存先フォルダ・ファイル名を指定してCSVを書き出します">
+                <i class="fa-solid fa-file-export"></i> CSVを書き出し
+              </button>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <label for="importQuestionsFile" style="margin: 0; font-size: 0.82rem; font-weight: 700; white-space: nowrap; color: var(--text-main); cursor: pointer;">問題一覧の読み込み</label>
+              <label class="btn btn-import-action" style="padding: 4px 12px; font-size: 0.78rem; white-space: nowrap; cursor: pointer; margin: 0;" title="CSVファイルを選択して問題を読み込みます">
+                <i class="fa-solid fa-file-import"></i> ファイルを選択
+                <input type="file" id="importQuestionsFile" accept=".csv" style="display: none;">
+              </label>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 2px 0;">
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <label style="margin: 0; font-size: 0.82rem; font-weight: 700; white-space: nowrap; color: var(--text-main);">バックアップファイルの書き出し</label>
+              <button class="btn btn-secondary" id="btnExportFullJSON" style="padding: 4px 12px; font-size: 0.78rem; white-space: nowrap;" title="保存先フォルダ・ファイル名を指定してJSONを書き出します">
+                <i class="fa-solid fa-box-archive"></i> JSONを書き出し
+              </button>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <label for="importBackupFile" style="margin: 0; font-size: 0.82rem; font-weight: 700; white-space: nowrap; color: var(--text-main); cursor: pointer;">バックアップファイルの読み込み</label>
+              <label class="btn btn-import-action" style="padding: 4px 12px; font-size: 0.78rem; white-space: nowrap; cursor: pointer; margin: 0;" title="JSONバックアップファイルを選択して全体データを読み込みます">
+                <i class="fa-solid fa-file-import"></i> ファイルを選択
+                <input type="file" id="importBackupFile" accept=".json" style="display: none;">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card: 直近のバックアップ (backup/ フォルダ) -->
+        <div class="panel-card" style="margin-top: 12px;" id="backupFolderSection">
+          <div class="panel-title" style="display: flex; align-items: center; justify-content: space-between;">
+            <span><i class="fa-solid fa-folder-open" style="color: var(--accent-primary); margin-right: 6px;"></i>直近のバックアップ</span>
+            <button class="btn btn-secondary" id="btnRefreshBackupList" style="padding: 2px 8px; font-size: 0.72rem;" title="バックアップ一覧を最新化">
+              <i class="fa-solid fa-rotate-right"></i> 更新
+            </button>
+          </div>
+          <div id="backupFileListContainer" style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 180px; overflow-y: auto;">
+            <!-- Dynamically populated from /api/backup/list -->
+          </div>
+        </div>
+
+        <!-- Answer Types Setting Card -->
+        <div class="panel-card" style="margin-top: 12px;">
+          <div class="panel-title">
+            <span><i class="fa-solid fa-list-check" style="color: var(--accent-primary); margin-right: 6px;"></i>回答方法 (種類) の追加・編集</span>
+          </div>
+
+          <div id="questionTypesListContainer" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;">
+            <!-- Dynamic answer types list -->
+          </div>
+
+          <!-- Add Form -->
+          <form id="typeForm" style="background: #f8f9fa; border: 1px solid var(--border-color); padding: 10px 12px; border-radius: var(--radius-md);">
+            <div style="font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">新規の回答方法を追加</div>
+            <div style="display: flex; gap: 8px; margin-bottom: 6px;">
+              <div style="flex: 1;">
+                <label style="font-size: 0.72rem; font-weight: 600; color: var(--text-sub);">種類名</label>
+                <input type="text" id="typeNameInput" placeholder="例: 5択 (A,B,C,D,E)" required style="width: 100%;">
+              </div>
+              <div style="flex: 1;">
+                <label style="font-size: 0.72rem; font-weight: 600; color: var(--text-sub);">選択肢 (カンマ区切り)</label>
+                <input type="text" id="typeChoicesInput" placeholder="例: A, B, C, D, E" style="width: 100%;">
+              </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="submit" class="btn btn-success" style="padding: 3px 12px; font-size: 0.78rem;">
+                <i class="fa-solid fa-plus"></i> 追加
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card" style="margin-top: 12px;">
+          <div class="panel-title"><i class="fa-solid fa-gear" style="color: var(--text-sub); margin-right: 6px;"></i>OBS表示 & リセット設定</div>
+          
+          <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+            <input type="checkbox" id="setBgTransparent" style="width: auto; accent-color: var(--accent-primary);">
+            <label for="setBgTransparent" style="margin:0; cursor:pointer;">OBS背景を透過にする</label>
+          </div>
+
+          <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+            <button class="btn btn-secondary" id="resetResponsesBtn" style="width: 100%;">
+              <i class="fa-solid fa-rotate-left"></i> 回答をリセット
+            </button>
+
+            <button class="btn btn-danger" id="resetDefaultBtn" style="width: 100%;">
+              <i class="fa-solid fa-triangle-exclamation"></i> 全データをデモ初期化
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Floating Edge Button to Restore Right Column when Collapsed -->
+  <button type="button" class="floating-inspector-toggle" id="btnFloatingInspector" title="右カラムを表示">
+    <i class="fa-solid fa-angles-left"></i>
+  </button>
+
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    // Keep controls understandable in closed/offline networks where the icon CDN is unavailable.
+    (() => {
+      const iconStylesheet = document.getElementById('fontAwesomeStylesheet');
+      const enableFallback = () => document.documentElement.classList.add('fa-unavailable');
+      iconStylesheet.addEventListener('load', () => document.documentElement.classList.remove('fa-unavailable'));
+      iconStylesheet.addEventListener('error', enableFallback);
+      setTimeout(() => {
+        if (!document.fonts || !document.fonts.check('900 16px "Font Awesome 6 Free"')) enableFallback();
+      }, 3000);
+    })();
+  </script>
+</body>
+</html>

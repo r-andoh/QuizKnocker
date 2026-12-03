@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizKnocker - 点数モニター</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gen-interface-jp@0.8.0/cdn/all.css">
+  <!-- Font Awesome 6 Free CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #243248;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --accent-primary: #10a37f;
+      --accent-green: #10b981;
+      --font-main: 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans JP', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Top Navigation Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto 16px auto;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-left: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      user-select: none;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Score Cards Container Grid */
+    .scoreboard-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      align-content: start;
+    }
+
+    /* Individual Team Score Card */
+    .team-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--team-color, #3b82f6);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
+    }
+
+    .team-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .team-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .team-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .team-color-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--team-color, #3b82f6);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--team-color, #3b82f6);
+    }
+
+    .team-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .team-rank-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Score Display Box */
+    .team-score-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      padding: 16px 8px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .team-score-number {
+      font-size: 3.6rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--team-color, #3b82f6);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+      letter-spacing: -1px;
+      font-feature-settings: "tnum";
+    }
+
+    .team-score-unit {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* Floating Points Delta Badge on Update */
+    .delta-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .delta-badge {
+      font-size: 1.8rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+      animation: floatDelta 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatDelta {
+      0% { opacity: 0; transform: scale(0.6) translateY(12px); }
+      20% { opacity: 1; transform: scale(1.1) translateY(0); }
+      75% { opacity: 1; transform: scale(1) translateY(-4px); }
+      100% { opacity: 0; transform: scale(0.9) translateY(-16px); }
+    }
+
+    /* Member List Chips */
+    .team-members-box {
+      margin-top: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 10px;
+    }
+
+    .members-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .member-chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .member-chip {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .member-chip.leader {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.1);
+      color: #fef08a;
+    }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-sub);
+      font-size: 1rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 12px;
+      }
+      .top-header {
+        margin-bottom: 12px;
+      }
+      .brand-title {
+        font-size: 1.05rem;
+      }
+      .team-score-number {
+        font-size: 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Bar -->
+  <header class="top-header">
+    <div class="brand-title">
+      <i class="fa-solid fa-brain" style="color: var(--accent-primary);"></i>
+      <span>QuizKnocker</span>
+      <span class="brand-subtitle">点数モニター</span>
+    </div>
+    <div class="status-badge" id="liveStatusBadge" title="リアルタイム同期中">
+      <span class="status-dot"></span>
+      <span id="liveStatusText">LIVE 接続中</span>
+    </div>
+  </header>
+
+  <!-- Scoreboard Grid Container -->
+  <main class="scoreboard-container" id="scoreboardContainer">
+    <div class="empty-state">
+      <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 10px; display: block; color: var(--accent-primary);"></i>
+      点数データを読み込み中...
+    </div>
+  </main>
+
+  <!-- Core App Store and Scripts -->
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('scoreboardContainer');
+      const statusText = document.getElementById('liveStatusText');
+      const lastDisplayedScores = {};
+
+      function animateScoreRolling(teamId, fromScore, toScore) {
+        const scoreEl = document.getElementById(`score-num-${teamId}`);
+        if (!scoreEl) return;
+
+        const duration = 250; // ms
+        const startTime = performance.now();
+        const delta = toScore - fromScore;
+
+        function updateNumber(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const easeProgress = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+          const currentVal = Math.round(fromScore + delta * easeProgress);
+          scoreEl.textContent = currentVal;
+
+          if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+          } else {
+            scoreEl.textContent = toScore;
+          }
+        }
+        requestAnimationFrame(updateNumber);
+
+        // Show floating point delta badge if score changed
+        if (delta !== 0) {
+          const deltaBox = document.getElementById(`delta-box-${teamId}`);
+          if (deltaBox) {
+            deltaBox.innerHTML = '';
+            const badge = document.createElement('div');
+            const isUp = delta > 0;
+            const absDelta = Math.abs(delta);
+            badge.className = 'delta-badge';
+            badge.style.color = isUp ? '#34d399' : '#f87171';
+            badge.textContent = isUp ? `▲+${absDelta}pt` : `▼-${absDelta}pt`;
+            deltaBox.appendChild(badge);
+
+            setTimeout(() => {
+              if (badge.parentNode) {
+                badge.parentNode.removeChild(badge);
+              }
+            }, 1200);
+          }
+        }
+      }
+
+      function renderScores(state, computed) {
+        if (!container) return;
+        const currentState = state || store.state;
+        const currentComputed = computed || store.getComputedScores(store.publishedState || store.state);
+
+        if (!currentState || !currentState.teams || currentState.teams.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <i class="fa-solid fa-users" style="font-size: 2rem; margin-bottom: 12px; display: block; opacity: 0.5;"></i>
+              チームがまだ登録されていません
+            </div>
+          `;
+          return;
+        }
+
+        const teams = currentState.teams || [];
+        const members = currentState.members || [];
+        const { teamScores } = currentComputed;
+
+        // Compare team structure to decide between full re-render vs in-place score animation
+        const currentCards = container.querySelectorAll('.team-card');
+        const needsFullRebuild = currentCards.length !== teams.length;
+
+        if (needsFullRebuild) {
+          container.innerHTML = teams.map(team => {
+            const teamMembers = members.filter(m => m.teamId === team.id);
+            const totalScore = (teamScores && teamScores[team.id] !== undefined) ? teamScores[team.id] : 0;
+            lastDisplayedScores[team.id] = totalScore;
+
+            const memberChipsHTML = teamMembers.length > 0
+              ? teamMembers.map(m => `
+                  <span class="member-chip ${m.isLeader ? 'leader' : ''}">
+                    ${m.isLeader ? '<i class="fa-solid fa-crown" style="color:#f59e0b; font-size:0.7rem;"></i>' : ''}
+                    ${escapeHTML(m.name)}
+                  </span>
+                `).join('')
+              : '<span style="font-size:0.75rem; color:var(--text-sub);">(メンバーなし)</span>';
+
+            return `
+              <div class="team-card" id="card-${team.id}" style="--team-color: ${team.color || '#3b82f6'};">
+                <div class="team-card-header">
+                  <div class="team-name-wrap">
+                    <span class="team-color-indicator"></span>
+                    <h2 class="team-name">${escapeHTML(team.name)}</h2>
+                  </div>
+                  <span class="team-rank-badge">${teamMembers.length}名</span>
+                </div>
+                
+                <div class="team-score-box">
+                  <div class="delta-container" id="delta-box-${team.id}"></div>
+                  <span class="team-score-number" id="score-num-${team.id}">${totalScore}</span>
+                  <span class="team-score-unit">pt</span>
+                </div>
+
+                <div class="team-members-box">
+                  <div class="members-label"><i class="fa-solid fa-user-group"></i> メンバー</div>
+                  <div class="member-chips-container">
+                    ${memberChipsHTML}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          // In-place animation for existing cards
+          teams.forEach(team => {
+            const totalScore = (teamScores && teamScores[team.id] !== undefined) ? teamScores[team.id] : 0;
+            const fromScore = (lastDisplayedScores[team.id] !== undefined) ? lastDisplayedScores[team.id] : totalScore;
+
+            if (fromScore !== totalScore) {
+              animateScoreRolling(team.id, fromScore, totalScore);
+            } else {
+              const scoreEl = document.getElementById(`score-num-${team.id}`);
+              if (scoreEl) scoreEl.textContent = totalScore;
+            }
+            lastDisplayedScores[team.id] = totalScore;
+          });
+        }
+      }
+
+      // Initial render
+      renderScores();
+
+      // Listen for local tab BroadcastChannel updates
+      store.channel.onmessage = (event) => {
+        if (event.data && event.data.type === 'STATE_UPDATE') {
+          renderScores(event.data.state, event.data.computed);
+        }
+      };
+
+      // Listen for SSE Remote sync updates
+      window.addEventListener('QUIZE_KNOCKER_STATE_UPDATE', (e) => {
+        if (e.detail) {
+          renderScores(e.detail.state, e.detail.computed);
+        } else {
+          renderScores();
+        }
+      });
+
+      // Storage event listener for cross-tab fallback
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'quize_knocker_state_v1' && window.store) {
+          window.store.state = window.store.loadState();
+          renderScores(window.store.state, window.store.getComputedScores(window.store.publishedState || window.store.state));
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+/* QuizKnocker Style OBS Overlay Styles (Gen Interface JP, Pattern A Soft Shadows) */
+
+:root {
+  --font-display: 'Gen Interface JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans JP', sans-serif;
+  --text-main: #ffffff;
+  --text-sub: #cbd5e1;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-display);
+  color: var(--text-main);
+  background: transparent;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* Position at top of screen */
+  padding-top: 32px;
+}
+
+body.dark-bg {
+  background: radial-gradient(circle at top, #1e293b, #0f172a);
+}
+
+.overlay-container {
+  width: 100vw;
+  max-width: 100vw;
+  margin: 0;
+  padding: 0;
+  transition: opacity 0.15s ease-out, visibility 0.15s ease-out;
+  will-change: opacity, visibility;
+}
+
+/* Horizontal Scoreboard Container: Focused centered layout with narrowed score distance */
+.scoreboard-grid {
+  display: flex;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  justify-content: space-around;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+/* Each team card centers its score & name with balanced spacing */
+.team-card {
+  flex: 1;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 8px;
+}
+
+/* HUGE SCORE NUMBER (TOP) */
+.team-score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+  position: relative;
+}
+
+/* Delta Indicator Overlaid Directly on Top of Score Display (Pure Text - No Background Pillow) */
+.delta-badge-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.delta-badge {
+  font-family: var(--font-display);
+  font-size: 3.6rem; /* Large legible pure text overlaid on score */
+  font-weight: 700;
+  padding: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  letter-spacing: 1px;
+  pointer-events: none;
+  animation: deltaPopFade 1.2s ease-out forwards;
+}
+
+.delta-badge.delta-up {
+  color: #ffffff; /* Pure White Text */
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  animation: floatDeltaUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.delta-badge.delta-down {
+  color: #ffffff; /* Pure White Text */
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  animation: floatDeltaDown 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.team-total-score {
+  font-family: var(--font-display);
+  font-size: 8rem;
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -1px;
+  color: var(--team-color, #fbbf24);
+  /* Single Natural Drop Shadow (50% opacity) */
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+/* TEAM NAME (BELOW SCORE) - NOTO SANS JP WEIGHT 800 */
+.team-name-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  padding: 0;
+  margin-top: 4px;
+}
+
+.team-name {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 1px;
+  /* Single Natural Drop Shadow (50% opacity) */
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Animations */
+/* Score Increase (+): Slide-in from bottom to center, slide-out upward to top */
+@keyframes floatDeltaUp {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.9);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.95);
+  }
+}
+
+/* Score Decrease (-): Slide-in from top to center, slide-out downward to bottom */
+@keyframes floatDeltaDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.9);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.95);
+  }
+}

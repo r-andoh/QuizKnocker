@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Runtime backups & exports
+backup/
+
+# Environment & secrets
+.env
+.env.*
+
+# Dependencies & logs
+node_modules/
+*.log
